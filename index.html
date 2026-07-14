@@ -136,8 +136,6 @@
   /* ---------- form fields (shared by gate) ---------- */
   .field{margin-bottom:16px}
   .field > .flbl{font-weight:900;font-size:13px;margin-bottom:8px;display:block}
-  .flbl .fopt{font-weight:500;color:#8a7f88}
-  .fnote{font-size:11.5px;line-height:1.55;color:#8a7f88;font-weight:500;margin-top:7px}
   .segs{display:flex;gap:8px}
   .seg{flex:1;font-family:var(--font-cjk);font-weight:700;font-size:15px;padding:13px 6px;background:var(--paper-2);
     border:2.5px solid var(--ink);border-radius:11px;cursor:pointer;text-align:center;box-shadow:2px 2px 0 var(--ink);transition:transform .08s,box-shadow .08s}
@@ -298,7 +296,7 @@
       <span class="eyebrow">檢驗報告產生完成 ⋅ 98%</span>
       <div class="gbar" aria-hidden="true"><i></i></div>
       <h2 class="gh2">最後一步，解鎖你的<br>專屬體質報告 🔓</h2>
-      <p class="gsub">選個性別，馬上看你抽到哪張地獄體質卡；想收到完整檢測報告與立可檢優惠，再留 Email 就好。</p>
+      <p class="gsub">留下資料，馬上看你抽到哪張地獄體質卡，還能收到完整檢測報告與立可檢預約優惠。</p>
 
       <div class="field">
         <span class="flbl">性別</span>
@@ -309,9 +307,8 @@
       </div>
 
       <div class="field">
-        <span class="flbl">Gmail<span class="fopt">（選填）</span></span>
+        <span class="flbl">Gmail</span>
         <input class="tin" id="gEmail" type="email" inputmode="email" autocomplete="email" placeholder="you@gmail.com" />
-        <p class="fnote">Email 是選填的，不留也能直接看結果；留了之後才收得到完整報告與優惠。</p>
       </div>
 
       <label class="consent">
@@ -319,7 +316,7 @@
         <span>我想收到星醫美學集團的後續消息與立可檢優惠。</span>
       </label>
 
-      <p class="ferr" id="gErr">選個性別就能解鎖；Email 可以留空，但填了就要填完整喔 🙏</p>
+      <p class="ferr" id="gErr">性別還沒選，或 Email 格式不完整喔 🙏</p>
       <button class="btn btn--blood" id="gUnlock">解鎖我的體質報告 →</button>
       <p class="disc" style="margin-top:14px">你的資料目前只會留在這個瀏覽器裡，不會被上傳或儲存。</p>
     </div>
