@@ -136,6 +136,8 @@
   /* ---------- form fields (shared by gate) ---------- */
   .field{margin-bottom:16px}
   .field > .flbl{font-weight:900;font-size:13px;margin-bottom:8px;display:block}
+  .flbl .fopt{font-weight:500;color:#8a7f88}
+  .fnote{font-size:11.5px;line-height:1.55;color:#8a7f88;font-weight:500;margin-top:7px}
   .segs{display:flex;gap:8px}
   .seg{flex:1;font-family:var(--font-cjk);font-weight:700;font-size:15px;padding:13px 6px;background:var(--paper-2);
     border:2.5px solid var(--ink);border-radius:11px;cursor:pointer;text-align:center;box-shadow:2px 2px 0 var(--ink);transition:transform .08s,box-shadow .08s}
@@ -296,7 +298,7 @@
       <span class="eyebrow">檢驗報告產生完成 ⋅ 98%</span>
       <div class="gbar" aria-hidden="true"><i></i></div>
       <h2 class="gh2">最後一步，解鎖你的<br>專屬體質報告 🔓</h2>
-      <p class="gsub">留下資料，馬上看你抽到哪張地獄體質卡，還能收到完整檢測報告與立可檢預約優惠。</p>
+      <p class="gsub">選個性別，馬上看你抽到哪張地獄體質卡；想收到完整檢測報告與立可檢優惠，再留 Email 就好。</p>
 
       <div class="field">
         <span class="flbl">性別</span>
@@ -307,8 +309,9 @@
       </div>
 
       <div class="field">
-        <span class="flbl">Gmail</span>
+        <span class="flbl">Gmail<span class="fopt">（選填）</span></span>
         <input class="tin" id="gEmail" type="email" inputmode="email" autocomplete="email" placeholder="you@gmail.com" />
+        <p class="fnote">Email 是選填的，不留也能直接看結果；留了之後才收得到完整報告與優惠。</p>
       </div>
 
       <label class="consent">
@@ -316,9 +319,9 @@
         <span>我想收到星醫美學集團的後續消息與立可檢優惠。</span>
       </label>
 
-      <p class="ferr" id="gErr">填一下 Gmail、選個性別，就能解鎖你的報告 🙏</p>
+      <p class="ferr" id="gErr">選個性別就能解鎖；Email 可以留空，但填了就要填完整喔 🙏</p>
       <button class="btn btn--blood" id="gUnlock">解鎖我的體質報告 →</button>
-      <p class="disc" style="margin-top:14px">你的資料僅用於寄送體質報告與相關資訊，不會外流。</p>
+      <p class="disc" style="margin-top:14px">你的資料目前只會留在這個瀏覽器裡，不會被上傳或儲存。</p>
     </div>
   </section>
 
@@ -505,34 +508,33 @@
       line:"坐一整天，下班卻像跑完馬拉松。"}
   };
 
-  /* 平手時：越前面越優先（稀有／specific 在前，純陽戰神最後 → 只有明顯領先才會拿到戰神） */
-  var PRIORITY = ["bruise","crispy","fire","fairy","sugar","chair","wfh","photo","zombie","bed","caffeine","god"];
-
-  /* ---------- 9 questions ---------- */
+  /* ---------- 9 questions ----------
+     公平性設計：每個選項只給一種體質 2 分，每種體質剛好出現在 3 題、
+     同一題內不重複。所有 4^9 種作答路徑下，12 種結果的機率各約 8.3%。 */
   var Q = [
     {q:"一個沒安排的假日，你最可能出現在哪？",o:[
-      {t:"床上，一路睡到下午，起床比睡前還累",s:{zombie:2,bed:1}},
-      {t:"沙發或床上，一步都不想踏出家門",s:{bed:2,wfh:1}},
+      {t:"床上，一路睡到下午，起床比睡前還累",s:{zombie:2}},
+      {t:"沙發或床上，一步都不想踏出家門",s:{bed:2}},
       {t:"睡衣沒換、頭三天沒洗，人跟家具融為一體",s:{wfh:2}},
       {t:"出門運動、曬太陽、到處跑",s:{god:2}} ]},
     {q:"你跟「吃飯」的關係是？",o:[
-      {t:"「等我忙完再吃」，常常一天只吃一餐",s:{photo:2,caffeine:1}},
+      {t:"「等我忙完再吃」，常常一天只吃一餐",s:{photo:2}},
       {t:"外送 VIP，炸物珍奶是信仰，青菜是裝飾",s:{sugar:2}},
       {t:"吃素／斷食／極端控糖，自律到有仙氣",s:{fairy:2}},
-      {t:"三餐正常、均衡不挑",s:{god:2}} ]},
+      {t:"壓力一大就靠吃洩憤，隔天臉準時爆痘",s:{fire:2}} ]},
     {q:"早上鬧鐘響的那一刻…",o:[
       {t:"靈魂還沒回來，先躺屍五分鐘",s:{zombie:2}},
-      {t:"沒有一杯冰美式，我開不了機",s:{caffeine:2,photo:1}},
+      {t:"沒有一杯冰美式，我開不了機",s:{caffeine:2}},
       {t:"先照鏡子，數今天又爆幾顆痘",s:{fire:2}},
-      {t:"神清氣爽，直接跳起來",s:{god:1}} ]},
+      {t:"去刷牙，牙膏泡泡照慣例帶一點粉紅色",s:{bruise:2}} ]},
     {q:"辦公室／教室有人咳嗽，你的下場？",o:[
       {t:"隔兩百公尺我照中，換季必生病、熬夜就嘴破",s:{crispy:2}},
       {t:"我是沒被傳染，但壓力一大就狂爆囊腫痘",s:{fire:2}},
       {t:"完全免疫，我從來不生病",s:{god:2}},
-      {t:"我早就累到，連生病的力氣都沒有",s:{zombie:1,caffeine:1}} ]},
+      {t:"我遠端上班根本不在現場，物理免疫",s:{wfh:2}} ]},
     {q:"最近身體給你的「神秘訊號」是？",o:[
       {t:"大腿手臂莫名瘀青、刷牙流血、傷口壓超久才止",s:{bruise:2}},
-      {t:"爬個樓梯就喘、蹲下站起來眼前一黑",s:{photo:1,zombie:1}},
+      {t:"爬個樓梯就喘、蹲下站起來眼前一黑",s:{fairy:2}},
       {t:"坐一整天沒動，下班卻累到像跑完馬拉松",s:{chair:2}},
       {t:"換季一定生病，熬夜隔天嘴破三個洞",s:{crispy:2}} ]},
     {q:"最貼近你的口頭禪是？",o:[
@@ -542,9 +544,9 @@
       {t:"「風一吹我就倒」",s:{fairy:2}} ]},
     {q:"你的體態／坐姿通常是？",o:[
       {t:"人椅合一，聳肩、駝背、脖子前傾",s:{chair:2}},
-      {t:"整個人液化，跟床墊融為一體",s:{bed:1,wfh:1}},
+      {t:"整個人液化，跟床墊融為一體",s:{bed:2}},
       {t:"睡衣就是工作服，一出門就社恐耗電",s:{wfh:2}},
-      {t:"站有站相、坐有坐相，體態很好",s:{god:1}} ]},
+      {t:"看起來沒事，但續航力極差，能搭電梯絕不爬樓梯",s:{sugar:2}} ]},
     {q:"撐過這一天，你靠的是？",o:[
       {t:"冰美式＋濃縮 B 群，科技狠活強行開機",s:{caffeine:2}},
       {t:"純意志力，反正我也沒力氣了",s:{zombie:2}},
@@ -553,8 +555,8 @@
     {q:"身邊的人最常對你說哪句話？",o:[
       {t:"「你手腳怎麼那麼多黑青？有沒有撞到？」",s:{bruise:2}},
       {t:"「你怎麼又感冒了？也太容易生病」",s:{crispy:2}},
-      {t:"「你今天氣色看起來有夠差欸」",s:{photo:1,zombie:1}},
-      {t:"「你是鐵打的嗎？怎麼都不會累」",s:{god:1}} ]}
+      {t:"「你今天氣色看起來有夠差欸」",s:{photo:2}},
+      {t:"「你要不要起來動一動？快跟椅子長在一起了」",s:{chair:2}} ]}
   ];
 
   var KEYS=["A","B","C","D"];
@@ -601,15 +603,17 @@
   $("backBtn").addEventListener("click",function(){if(cur>0){cur--;renderQ();}});
 
   /* ---------- scoring ---------- */
+  /* 最高分獲勝；平手時在並列者之間隨機抽一個，避免固定順序偏袒特定體質 */
   function tally(){
     var s={};Object.keys(TYPES).forEach(function(k){s[k]=0});
     answers.forEach(function(oi,qi){
       if(oi<0)return;var add=Q[qi].o[oi].s;
       for(var k in add)s[k]+=add[k];
     });
-    var best=PRIORITY[0],bestVal=-1;
-    PRIORITY.forEach(function(k){if(s[k]>bestVal){bestVal=s[k];best=k;}});
-    return best;
+    var bestVal=-1;
+    Object.keys(s).forEach(function(k){if(s[k]>bestVal)bestVal=s[k]});
+    var tied=Object.keys(s).filter(function(k){return s[k]===bestVal});
+    return tied[Math.floor(Math.random()*tied.length)];
   }
 
   /* ---------- finish → gate (or straight to result if already captured) ---------- */
@@ -679,7 +683,8 @@
   });
   $("gUnlock").addEventListener("click",function(){
     var email=$("gEmail").value.trim();
-    var okEmail=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    /* Email 選填：留空 OK，有填才驗證格式 */
+    var okEmail=(email===""||/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email));
     if(!(okEmail&&gGender)){$("gErr").classList.add("show");return;}
     $("gErr").classList.remove("show");
     captured=true;
