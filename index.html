@@ -641,9 +641,11 @@
     show("result");
   }
 
+  var PAGE_URL=location.origin+location.pathname;
   function buildShare(d){
     return "【我的地獄體質是："+d.name+" "+d.emoji+"】\n"+
-           d.line+"\n\n你是哪一種地獄體質？來測測看，順便看看誰最需要被檢驗 👉\n— 立可檢 × 星醫美學";
+           d.line+"\n\n你是哪一種地獄體質？來測測看，順便看看誰最需要被檢驗 👉\n"+
+           PAGE_URL+"\n— 立可檢 × 星醫美學";
   }
 
   /* ---------- share / copy ---------- */
@@ -663,7 +665,7 @@
   $("copyBtn").addEventListener("click",doCopy);
   $("shareBtn").addEventListener("click",function(){
     var txt=window.__share||"";
-    if(navigator.share){navigator.share({title:"我的地獄體質",text:txt}).catch(function(){});}
+    if(navigator.share){navigator.share({title:"我的地獄體質",text:txt,url:PAGE_URL}).catch(function(){});}
     else{doCopy();flashToast("已複製，貼到限動 tag 朋友吧！");}
   });
   $("retryBtn").addEventListener("click",function(){
