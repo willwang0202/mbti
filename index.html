@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>你是哪一種地獄體質？｜立可檢 × 星醫美學</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Noto+Sans+TC:wght@400;500;700;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+
+  :root{
+    --paper:#FBF4EC;
+    --ink:#191219;
+    --blood:#F4303C;
+    --blood-deep:#C41F2C;
+    --plasma:#FFC93C;
+    --plasma-deep:#E0A100;
+    --blush:#FFE1DB;
+    --mint:#DCEFE6;
+    --paper-2:#FFFDFA;
+    --line:rgba(25,18,25,.14);
+    --font-cjk:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+    --font-disp:"Bricolage Grotesque",var(--font-cjk);
+    --font-mono:"Space Mono",ui-monospace,monospace;
+    --shadow:5px 5px 0 var(--ink);
+    --shadow-sm:3px 3px 0 var(--ink);
+  }
+
+  html,body{background:var(--paper);color:var(--ink);font-family:var(--font-cjk);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+  body{
+    min-height:100dvh;
+    display:flex;justify-content:center;
+    padding:18px 14px calc(28px + env(safe-area-inset-bottom));
+    background-image:
+      linear-gradient(rgba(25,18,25,.035) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(25,18,25,.035) 1px,transparent 1px);
+    background-size:22px 22px;
+  }
+
+  .app{width:100%;max-width:480px}
+
+  /* ---------- shared bits ---------- */
+  .eyebrow{
+    font-family:var(--font-mono);font-weight:700;font-size:11px;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--blood-deep);
+    display:inline-flex;align-items:center;gap:7px;
+  }
+  .eyebrow::before{content:"";width:16px;height:16px;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%,#ff6b73,var(--blood) 55%,var(--blood-deep));
+    box-shadow:1.5px 1.5px 0 var(--ink);flex:none}
+
+  .card{
+    background:var(--paper-2);border:2.5px solid var(--ink);border-radius:20px;
+    box-shadow:var(--shadow);
+  }
+
+  .btn{
+    font-family:var(--font-cjk);font-weight:900;font-size:17px;
+    border:2.5px solid var(--ink);border-radius:15px;background:var(--paper-2);color:var(--ink);
+    padding:16px 20px;width:100%;cursor:pointer;box-shadow:var(--shadow);
+    transition:transform .08s ease,box-shadow .08s ease;
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .btn:active{transform:translate(5px,5px);box-shadow:0 0 0 var(--ink)}
+  .btn--blood{background:var(--blood);color:#fff}
+  .btn--plasma{background:var(--plasma);color:var(--ink)}
+  .btn:focus-visible{outline:3px solid var(--blood);outline-offset:3px}
+
+  .btn-row{display:flex;gap:10px}
+  .btn-row .btn{font-size:14px;padding:13px 10px;border-radius:13px;box-shadow:var(--shadow-sm)}
+  .btn-row .btn:active{transform:translate(3px,3px)}
+
+  /* ---------- screens ---------- */
+  .screen{display:none;animation:pop .28s cubic-bezier(.2,.9,.3,1.2) both}
+  .screen.is-active{display:block}
+  @keyframes pop{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
+
+  /* ---------- INTRO ---------- */
+  .intro{padding:26px 22px 24px;text-align:center;position:relative;overflow:hidden}
+  .tube{width:66px;height:120px;margin:6px auto 16px;position:relative}
+  .tube svg{width:100%;height:100%;display:block}
+  .drop-fill{transform-origin:bottom;animation:rise 1.1s ease .2s both}
+  @keyframes rise{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+  .bub{animation:bub 2.4s ease-in-out infinite}
+  .bub.b2{animation-delay:.7s}.bub.b3{animation-delay:1.4s}
+  @keyframes bub{0%{transform:translateY(6px);opacity:0}30%{opacity:.9}100%{transform:translateY(-16px);opacity:0}}
+
+  .intro h1{font-family:var(--font-cjk);font-weight:900;font-size:33px;line-height:1.24;letter-spacing:-.01em;margin-bottom:12px}
+  .intro h1 .hl{position:relative;white-space:nowrap;color:#fff;background:var(--blood);padding:0 8px;border-radius:8px;box-shadow:3px 3px 0 var(--ink);display:inline-block;transform:rotate(-2deg)}
+  .intro p.hook{font-size:15px;line-height:1.75;color:#3a2f38;margin:0 2px 22px;font-weight:500}
+  .meta{font-family:var(--font-mono);font-size:12px;letter-spacing:.04em;color:#6b5f68;margin-top:14px}
+  .meta b{color:var(--blood-deep)}
+  .disc{font-size:11.5px;line-height:1.6;color:#8a7f88;margin-top:16px;padding-top:14px;border-top:1.5px dashed var(--line)}
+
+  /* ---------- QUIZ ---------- */
+  .qtop{display:flex;align-items:center;justify-content:space-between;margin:2px 4px 14px}
+  .qcount{font-family:var(--font-mono);font-weight:700;font-size:13px;letter-spacing:.05em}
+  .qcount b{color:var(--blood);font-size:20px}
+  .qstatus{font-family:var(--font-mono);font-size:11px;color:#8a7f88;letter-spacing:.03em}
+  .track{height:12px;background:var(--paper-2);border:2.5px solid var(--ink);border-radius:20px;overflow:hidden;margin:0 4px 22px;box-shadow:var(--shadow-sm)}
+  .fill{height:100%;width:0;background:repeating-linear-gradient(45deg,var(--blood),var(--blood) 9px,var(--blood-deep) 9px,var(--blood-deep) 18px);transition:width .35s cubic-bezier(.3,.9,.3,1)}
+
+  .qcard{padding:22px 20px 20px}
+  .qtag{font-family:var(--font-mono);font-size:11px;font-weight:700;letter-spacing:.14em;color:var(--blood-deep);text-transform:uppercase}
+  .qtext{font-weight:900;font-size:23px;line-height:1.4;margin:8px 0 20px;letter-spacing:-.01em}
+
+  .opts{display:flex;flex-direction:column;gap:11px}
+  .opt{
+    text-align:left;font-family:var(--font-cjk);font-weight:700;font-size:15px;line-height:1.55;
+    background:var(--paper-2);border:2.5px solid var(--ink);border-radius:14px;
+    padding:15px 16px;cursor:pointer;box-shadow:var(--shadow-sm);color:var(--ink);
+    transition:transform .1s ease,box-shadow .1s ease,background .1s ease;
+    display:flex;gap:12px;align-items:flex-start;-webkit-tap-highlight-color:transparent;
+  }
+  .opt .k{font-family:var(--font-mono);font-weight:700;font-size:14px;color:#fff;background:var(--ink);
+    width:26px;height:26px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex:none;margin-top:1px;transition:background .1s}
+  .opt:hover{background:#fff}
+  .opt:active,.opt.is-pick{transform:translate(3px,3px);box-shadow:0 0 0 var(--ink);background:var(--blush)}
+  .opt.is-pick .k{background:var(--blood)}
+  .opt:focus-visible{outline:3px solid var(--blood);outline-offset:2px}
+
+  .qback{margin:16px 4px 0;background:none;border:none;color:#8a7f88;font-family:var(--font-cjk);font-weight:700;font-size:13px;cursor:pointer;padding:6px}
+  .qback:disabled{opacity:.35;cursor:default}
+
+  /* ---------- GATE (unlock before result) ---------- */
+  .gate{padding:24px 20px 22px}
+  .gate .eyebrow{margin-bottom:12px}
+  .gbar{height:11px;background:var(--paper-2);border:2.5px solid var(--ink);border-radius:20px;overflow:hidden;margin-bottom:16px;box-shadow:var(--shadow-sm)}
+  .gbar > i{display:block;height:100%;width:96%;background:repeating-linear-gradient(45deg,var(--blood),var(--blood) 9px,var(--blood-deep) 9px,var(--blood-deep) 18px)}
+  .gate h2.gh2{font-weight:900;font-size:23px;line-height:1.35;letter-spacing:-.01em;margin-bottom:7px}
+  .gate p.gsub{font-size:13.5px;line-height:1.65;color:#3a2f38;font-weight:500;margin-bottom:20px}
+
+  /* ---------- form fields (shared by gate) ---------- */
+  .field{margin-bottom:16px}
+  .field > .flbl{font-weight:900;font-size:13px;margin-bottom:8px;display:block}
+  .segs{display:flex;gap:8px}
+  .seg{flex:1;font-family:var(--font-cjk);font-weight:700;font-size:15px;padding:13px 6px;background:var(--paper-2);
+    border:2.5px solid var(--ink);border-radius:11px;cursor:pointer;text-align:center;box-shadow:2px 2px 0 var(--ink);transition:transform .08s,box-shadow .08s}
+  .seg.is-on{background:var(--blood);color:#fff}
+  .seg:active{transform:translate(2px,2px);box-shadow:0 0 0 var(--ink)}
+  .seg:focus-visible{outline:3px solid var(--blood);outline-offset:2px}
+  input.tin{width:100%;font-family:var(--font-cjk);font-weight:500;font-size:16px;padding:14px 14px;
+    border:2.5px solid var(--ink);border-radius:11px;background:var(--paper-2);color:var(--ink)}
+  input.tin:focus{outline:3px solid var(--blood);outline-offset:1px}
+  .consent{display:flex;gap:10px;align-items:flex-start;margin:2px 0 8px;cursor:pointer}
+  .consent input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:var(--blood)}
+  .consent span{font-size:12.5px;line-height:1.55;font-weight:500;color:#3a2f38}
+  .ferr{color:var(--blood-deep);font-weight:700;font-size:12.5px;margin:8px 0 12px;display:none}
+  .ferr.show{display:block}
+
+  /* ---------- RESULT CARD ---------- */
+  .rcard{padding:0;overflow:hidden}
+  .slip{
+    background:var(--ink);color:var(--paper);
+    display:flex;align-items:center;justify-content:space-between;
+    padding:11px 16px;font-family:var(--font-mono);font-size:11px;letter-spacing:.06em;
+  }
+  .slip .no{font-weight:700;color:var(--plasma)}
+  .rbody{padding:22px 20px 24px;text-align:center;position:relative}
+
+  .specimen{width:150px;height:150px;margin:2px auto 4px;position:relative;
+    display:flex;align-items:center;justify-content:center}
+  .dish{position:absolute;inset:0;border:3px solid var(--ink);border-radius:50%;
+    box-shadow:var(--shadow);overflow:hidden}
+  .dish::after{content:"";position:absolute;inset:0;
+    background:radial-gradient(circle at 50% 62%,var(--glow,#ffd0cc),transparent 62%)}
+  .emoji{position:relative;font-size:74px;line-height:1;filter:drop-shadow(2px 3px 0 rgba(25,18,25,.18));
+    animation:float 3.4s ease-in-out infinite}
+  @keyframes float{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-7px) rotate(2deg)}}
+  .stamp{animation:stamp .5s cubic-bezier(.2,.8,.2,1.3) both}
+  @keyframes stamp{0%{transform:scale(1.6);opacity:0}60%{transform:scale(.94)}100%{transform:scale(1);opacity:1}}
+
+  .rarity{display:inline-flex;align-items:center;gap:8px;font-family:var(--font-mono);font-weight:700;
+    font-size:12px;letter-spacing:.08em;padding:5px 12px;border:2px solid var(--ink);border-radius:20px;
+    background:var(--rare-bg,#fff);color:var(--ink);box-shadow:2px 2px 0 var(--ink);margin:8px 0 12px}
+  .stars{letter-spacing:1px}
+
+  .rlead{font-size:13px;color:#6b5f68;font-weight:700;letter-spacing:.02em}
+  .rname{font-weight:900;font-size:34px;line-height:1.2;letter-spacing:.04em;margin:4px 0 14px}
+  .chips{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin-bottom:20px}
+  .chip{font-family:var(--font-mono);font-size:11.5px;font-weight:700;background:var(--mint);
+    border:2px solid var(--ink);border-radius:20px;padding:4px 11px;box-shadow:1.5px 1.5px 0 var(--ink)}
+
+  .block{text-align:left;border:2.5px solid var(--ink);border-radius:14px;padding:14px 15px;margin-bottom:12px;background:var(--paper-2)}
+  .block .lbl{font-family:var(--font-mono);font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+    display:inline-flex;align-items:center;gap:6px;margin-bottom:8px}
+  .block .lbl.hell{color:var(--blood-deep)}
+  .block .lbl.hell::before{content:"👿"}
+  .block.med{background:linear-gradient(180deg,#fff,var(--blush))}
+  .block .lbl.med{color:var(--blood-deep)}
+  .block .lbl.med::before{content:"🩸"}
+  .block p{font-size:14.5px;line-height:1.72;font-weight:500}
+  .idx{display:inline-block;font-family:var(--font-mono);font-weight:700;font-size:12px;color:#fff;
+    background:var(--blood);border:2px solid var(--ink);border-radius:7px;padding:2px 9px;margin-bottom:9px;box-shadow:1.5px 1.5px 0 var(--ink)}
+
+  /* ---------- SHARE ---------- */
+  .share{margin-top:20px;text-align:center}
+  .share h2{font-weight:900;font-size:20px;line-height:1.4;margin-bottom:6px}
+  .share .sub{font-size:13px;color:#6b5f68;font-weight:500;margin-bottom:15px;line-height:1.6}
+  .toast{margin-top:12px;font-family:var(--font-mono);font-size:12px;color:var(--blood-deep);font-weight:700;height:16px;opacity:0;transition:opacity .2s}
+  .toast.show{opacity:1}
+
+  /* ---------- 立可檢 SECTION ---------- */
+  .divider{text-align:center;margin:34px 0 18px;position:relative}
+  .divider .arrow{font-size:26px;animation:nudge 1.6s ease-in-out infinite}
+  @keyframes nudge{0%,100%{transform:translateY(0)}50%{transform:translateY(6px)}}
+  .divider p{font-weight:900;font-size:18px;margin-top:2px}
+
+  .promo{padding:24px 20px}
+  .promo .eyebrow{margin-bottom:12px}
+  .promo h2{font-weight:900;font-size:27px;line-height:1.28;letter-spacing:-.01em;margin-bottom:6px}
+  .promo h2 em{font-style:normal;color:var(--blood)}
+  .promo .big3{display:flex;gap:8px;margin:14px 0 16px;flex-wrap:wrap}
+  .stat{flex:1;min-width:88px;border:2.5px solid var(--ink);border-radius:12px;padding:10px 8px;text-align:center;box-shadow:var(--shadow-sm);background:var(--paper-2)}
+  .stat .n{font-family:var(--font-disp);font-weight:800;font-size:26px;line-height:1;color:var(--blood-deep)}
+  .stat .u{font-size:11px;color:#6b5f68;font-weight:700;margin-top:5px}
+  .promo p.copy{font-size:14.5px;line-height:1.8;font-weight:500;color:#3a2f38}
+
+  .groups{margin:18px 0 6px}
+  .grp{margin-bottom:16px}
+  .grp .gh{display:flex;align-items:center;gap:9px;margin-bottom:9px}
+  .grp .gh .em{font-size:20px}
+  .grp .gh .tt{font-weight:900;font-size:15px}
+  .grp .gh .cnt{font-family:var(--font-mono);font-size:10px;font-weight:700;color:#6b5f68;margin-left:auto;background:var(--paper-2);border:1.5px solid var(--line);border-radius:20px;padding:2px 8px}
+  .items{display:flex;flex-direction:column;gap:7px}
+  .item{display:flex;gap:11px;align-items:flex-start;border:2px solid var(--ink);border-radius:11px;padding:10px 12px;background:var(--paper-2);box-shadow:2px 2px 0 var(--ink)}
+  .item .code{font-family:var(--font-mono);font-weight:700;font-size:12px;color:#fff;background:var(--ink);border-radius:6px;padding:4px 7px;flex:none;min-width:52px;text-align:center;margin-top:1px}
+  .item .desc{font-size:12.5px;line-height:1.55;font-weight:500}
+  .item .desc b{font-weight:900}
+  .grp.def .item .code{background:var(--blood-deep)}
+  .grp.oxy .item .code{background:var(--ink)}
+  .grp.plt .item .code{background:var(--plasma-deep)}
+
+  .bookmsg{display:none;margin-top:14px;text-align:center;font-family:var(--font-mono);font-size:12.5px;font-weight:700;color:var(--blood-deep);line-height:1.6}
+  .bookmsg.show{display:block}
+
+  footer{text-align:center;margin:22px 6px 4px}
+  footer .fdisc{font-size:11px;line-height:1.7;color:#8a7f88}
+  footer .brand{font-family:var(--font-mono);font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--ink);margin-top:10px}
+  footer .brand b{color:var(--blood-deep)}
+
+  @media (max-width:360px){
+    .intro h1{font-size:29px}.qtext{font-size:21px}.rname{font-size:30px}.promo h2{font-size:24px}.gate h2.gh2{font-size:21px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none!important;transition:none!important}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ============ INTRO ============ -->
+  <section id="intro" class="screen is-active">
+    <div class="card intro">
+      <span class="eyebrow">立可檢 ⋅ 地獄體質檢驗所</span>
+      <div class="tube" aria-hidden="true">
+        <svg viewBox="0 0 66 120" fill="none">
+          <rect x="18" y="4" width="30" height="112" rx="15" fill="#FFFDFA" stroke="#191219" stroke-width="4"/>
+          <path class="drop-fill" d="M20 66 h26 v34 a13 13 0 0 1 -13 13 a13 13 0 0 1 -13 -13 z" fill="#F4303C"/>
+          <circle class="bub" cx="30" cy="96" r="3" fill="#fff" opacity=".85"/>
+          <circle class="bub b2" cx="37" cy="90" r="2.4" fill="#fff" opacity=".85"/>
+          <circle class="bub b3" cx="28" cy="86" r="2" fill="#fff" opacity=".85"/>
+          <rect x="14" y="2" width="38" height="10" rx="5" fill="#FFC93C" stroke="#191219" stroke-width="4"/>
+        </svg>
+      </div>
+      <h1>你是哪一種<br><span class="hl">地獄體質</span>？</h1>
+      <p class="hook">熬夜、亂吃、久坐、社恐…你的身體其實早就在偷偷抗議。9 題測出你的專屬「地獄體質」，看看你的血液到底過得多慘。</p>
+      <button class="btn btn--blood" id="startBtn">開始檢驗 →</button>
+      <p class="meta">共 <b>9 題</b> ⋅ 約 1 分鐘 ⋅ 測完可分享給朋友</p>
+      <p class="disc">※ 本測驗純屬娛樂，不能當醫療診斷。真的想知道自己的數據，測完往下滑有解法。</p>
+    </div>
+  </section>
+
+  <!-- ============ QUIZ ============ -->
+  <section id="quiz" class="screen">
+    <div class="qtop">
+      <span class="qcount">Q<b id="qNow">1</b> <span style="color:#8a7f88">/ 9</span></span>
+      <span class="qstatus">體質檢驗中…</span>
+    </div>
+    <div class="track"><div class="fill" id="fill"></div></div>
+    <div class="card qcard">
+      <div class="qtag" id="qtag">QUESTION 01</div>
+      <h2 class="qtext" id="qText">—</h2>
+      <div class="opts" id="opts"></div>
+    </div>
+    <button class="qback" id="backBtn" disabled>← 上一題</button>
+  </section>
+
+  <!-- ============ GATE (unlock) ============ -->
+  <section id="gate" class="screen">
+    <div class="card gate">
+      <span class="eyebrow">檢驗報告產生完成 ⋅ 98%</span>
+      <div class="gbar" aria-hidden="true"><i></i></div>
+      <h2 class="gh2">最後一步，解鎖你的<br>專屬體質報告 🔓</h2>
+      <p class="gsub">留下資料，馬上看你抽到哪張地獄體質卡，還能收到完整檢測報告與立可檢預約優惠。</p>
+
+      <div class="field">
+        <span class="flbl">性別</span>
+        <div class="segs" id="genderGate" role="group" aria-label="性別">
+          <button type="button" class="seg" data-v="男">男</button>
+          <button type="button" class="seg" data-v="女">女</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="flbl">Gmail</span>
+        <input class="tin" id="gEmail" type="email" inputmode="email" autocomplete="email" placeholder="you@gmail.com" />
+      </div>
+
+      <label class="consent">
+        <input type="checkbox" id="gNews" />
+        <span>我想收到星醫美學集團的後續消息與立可檢優惠。</span>
+      </label>
+
+      <p class="ferr" id="gErr">填一下 Gmail、選個性別，就能解鎖你的報告 🙏</p>
+      <button class="btn btn--blood" id="gUnlock">解鎖我的體質報告 →</button>
+      <p class="disc" style="margin-top:14px">你的資料僅用於寄送體質報告與相關資訊，不會外流。</p>
+    </div>
+  </section>
+
+  <!-- ============ RESULT ============ -->
+  <section id="result" class="screen">
+    <div class="card rcard">
+      <div class="slip">
+        <span>立可檢 ⋅ 體質檢驗報告</span>
+        <span class="no" id="repNo">NO.000</span>
+      </div>
+      <div class="rbody">
+        <div class="specimen">
+          <div class="dish" id="dish"></div>
+          <div class="emoji stamp" id="rEmoji">🧬</div>
+        </div>
+        <div class="rarity" id="rarity"><span id="rTier">R</span><span class="stars" id="rStars">★★★☆☆</span></div>
+        <div class="rlead">你的地獄體質是</div>
+        <h2 class="rname" id="rName">—</h2>
+        <div class="chips" id="rChips"></div>
+
+        <div class="block">
+          <span class="lbl hell">地獄特質</span>
+          <p id="rHell">—</p>
+        </div>
+        <div class="block med">
+          <span class="lbl med">立可檢 ⋅ 醫學大白話</span>
+          <span class="idx" id="rIdx">RBC</span>
+          <p id="rPlain">—</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- SHARE CTA -->
+    <div class="share">
+      <h2>快來分享，讓身邊的人<br>知道自己是什麼屬性 👀</h2>
+      <p class="sub">截圖發個限動，tag 那個最需要被檢驗的朋友。<br>看看你們是同款地獄，還是他其實是隱藏的戰神。</p>
+      <div class="btn-row">
+        <button class="btn btn--plasma" id="shareBtn">分享給朋友</button>
+        <button class="btn" id="copyBtn">複製結果</button>
+        <button class="btn" id="retryBtn">再測一次</button>
+      </div>
+      <div class="toast" id="toast">已複製，快去貼給朋友！</div>
+    </div>
+
+    <!-- 立可檢 PROMO -->
+    <div class="divider">
+      <div class="arrow">↓</div>
+      <p>那…要怎麼知道自己真實的數據？</p>
+    </div>
+
+    <div class="card promo">
+      <span class="eyebrow">立可檢 ⋅ 星醫美學</span>
+      <h2>一滴血，<em>20 分鐘</em><br>看懂你的身體</h2>
+      <div class="big3">
+        <div class="stat"><div class="n">1</div><div class="u">滴指尖血</div></div>
+        <div class="stat"><div class="n">20</div><div class="u">分鐘看報告</div></div>
+        <div class="stat"><div class="n">17</div><div class="u">項血液數據</div></div>
+      </div>
+      <p class="copy">不用抽一大管血、不用等好幾天。立可檢只要一滴指尖血、20 分鐘，就把你體內這 17 個「打工仔」的出勤狀況全抓出來——誰在裝病、誰真的過勞、誰早就掛點。與其在 Threads 上猜自己是哪種體質，不如讓數據親口告訴你。</p>
+
+      <div class="groups">
+        <div class="grp def">
+          <div class="gh"><span class="em">🛡️</span><span class="tt">防衛部隊 · 白血球</span><span class="cnt">7 項</span></div>
+          <div class="items">
+            <div class="item"><span class="code">WBC</span><span class="desc"><b>白血球總數</b>：體內防衛部隊的總兵力，太高在打仗、太低門戶大開。</span></div>
+            <div class="item"><span class="code">LYM</span><span class="desc"><b>淋巴球</b>（%／#）：對抗病毒、製造抗體的免疫記憶核心。</span></div>
+            <div class="item"><span class="code">NEUT</span><span class="desc"><b>嗜中性球</b>（%／#）：第一線吞噬細菌的前鋒部隊。</span></div>
+            <div class="item"><span class="code">MXD</span><span class="desc"><b>混合細胞</b>（%／#）：單核／嗜酸／嗜鹼球，過敏、感染的線索。</span></div>
+          </div>
+        </div>
+        <div class="grp oxy">
+          <div class="gh"><span class="em">🚚</span><span class="tt">氧氣外送車隊 · 紅血球</span><span class="cnt">8 項</span></div>
+          <div class="items">
+            <div class="item"><span class="code">RBC</span><span class="desc"><b>紅血球總數</b>：全身的氧氣外送車，太低就是貧血。</span></div>
+            <div class="item"><span class="code">HGB</span><span class="desc"><b>血紅素</b>：真正抓住氧氣的鐵質蛋白，判斷貧血最直接。</span></div>
+            <div class="item"><span class="code">HCT</span><span class="desc"><b>血球容積比</b>：一管血裡紅血球佔多少，看血濃不濃。</span></div>
+            <div class="item"><span class="code">MCV</span><span class="desc"><b>平均紅血球體積</b>：紅血球大小，用來幫貧血分類。</span></div>
+            <div class="item"><span class="code">MCH</span><span class="desc"><b>平均血紅素量</b>：每顆紅血球裡裝了多少血紅素。</span></div>
+            <div class="item"><span class="code">MCHC</span><span class="desc"><b>平均血紅素濃度</b>：紅血球的血色飽和度，看夠不夠紅。</span></div>
+            <div class="item"><span class="code">RDW</span><span class="desc"><b>紅血球分布寬度</b>（SD／CV）：大小參差程度，缺鐵的早期訊號。</span></div>
+          </div>
+        </div>
+        <div class="grp plt">
+          <div class="gh"><span class="em">🔧</span><span class="tt">止血修補大隊 · 血小板</span><span class="cnt">2 項</span></div>
+          <div class="items">
+            <div class="item"><span class="code">PLT</span><span class="desc"><b>血小板總數</b>：負責止血的工人，太低容易瘀青、流血難止。</span></div>
+            <div class="item"><span class="code">MPV</span><span class="desc"><b>平均血小板體積</b>：反映骨髓造血機的即時狀態。</span></div>
+          </div>
+        </div>
+      </div>
+
+      <button class="btn btn--blood" id="bookBtn">預約立可檢，看懂自己的身體 →</button>
+      <p class="bookmsg" id="bookMsg"></p>
+    </div>
+
+    <footer>
+      <p class="fdisc">本測驗為娛樂性質，結果不代表任何醫療診斷。<br>實際健康狀況請以立可檢等專業檢驗為準。</p>
+      <p class="brand">星醫美學集團 × <b>立可檢</b></p>
+    </footer>
+  </section>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ===== 有真的線上預約頁再把網址填進來；填了之後，按「預約立可檢」會直接開這個連結 ===== */
+  var BOOKING_URL="";
+
+  /* ---------- 12 地獄體質 ---------- */
+  var TYPES = {
+    zombie:{name:"行屍走肉",emoji:"🧟",tier:"R",stars:3,glow:"#d7e8e0",rareBg:"#DCEFE6",
+      idx:"RBC · HGB",
+      tags:["#每天都想請假","#靈魂出竅中","#哈欠製造機"],
+      hell:"每天上演現實版《陰屍路》，就算假日昏睡滿 12 小時，醒來還是像剛從土裡爬出來。爬二樓樓梯就喘到要見祖先，開會時眼睛看著螢幕，靈魂早就去投胎了。",
+      plain:"紅血球（RBC）和血紅素（HGB）嚴重不足，身體的運氧車隊全面拋錨。你不是懶，是天天都在「慢性缺氧」。",
+      line:"我不是懶，是我的紅血球集體罷工了。"},
+    bed:{name:"大床守護神",emoji:"🛏️",tier:"N",stars:2,glow:"#ffe6c9",rareBg:"#FFF0DD",
+      idx:"WBC",
+      tags:["#能躺絕不坐","#Wi-Fi是生命線","#物理性蒸發"],
+      hell:"放假唯一的移動範圍是床鋪到廁所。只要離開家裡的 Wi-Fi、曬到太陽，就像吸血鬼遇到聖水一樣全身耗能，整個人與床墊液化融合。",
+      plain:"長期極度靜態、不曬太陽，血液循環和免疫活性切到「省電模式」，連白血球（WBC）都跟你在家睡大覺。",
+      line:"我跟床已經液化成命運共同體。"},
+    photo:{name:"光合作用人",emoji:"🌱",tier:"N",stars:2,glow:"#d9efd2",rareBg:"#E4F3DE",
+      idx:"HGB",
+      tags:["#等一下再吃","#大冰美敷衍流","#用意志力開機"],
+      hell:"口頭禪是「等我忙完再吃」，早上一杯冰美式、下午忙到沒胃口，一天常常只吃一餐。看似變瘦帶點仙氣，但蹲下再站起來就瞬間一片漆黑。",
+      plain:"長期餐次不足、缺乏造血燃料，血紅素默默下滑，正在嚴重的「忙碌型隱性貧血」邊緣。",
+      line:"「等我忙完再吃」= 我今天又只吃一餐。"},
+    sugar:{name:"糖油混合體",emoji:"🧋",tier:"N",stars:2,glow:"#f6dcc2",rareBg:"#FBE8D6",
+      idx:"RDW",
+      tags:["#血液流珍奶","#無肉不歡","#青菜是裝飾"],
+      hell:"外送 App 的 VIP 鑽石會員，堅信精緻糖和炸物是人生唯一救贖。肉類澱粉吃得比誰都多，青菜水果攝取量長年為零。看似正常，體能續航力極差。",
+      plain:"天天吃肉不等於有營養。長期缺乏微量元素與 B12 讓 RDW（紅血球大小不均）升高，是標準的「假富貴真貧血」。",
+      line:"我的血液裡流的是珍奶。"},
+    fairy:{name:"無重力仙女",emoji:"🧚",tier:"SR",stars:4,glow:"#f3d7ea",rareBg:"#F7E3F0",
+      idx:"MCV",
+      tags:["#極端控糖","#風吹就倒","#氣若游絲"],
+      hell:"嚴格吃素、過度斷食或極端減肥，自以為生活自律精緻。結果整個人風吹就倒、面色鐵青，講話細若蚊聲，完全沒有陽間血色。",
+      plain:"偏食或極端飲食導致鐵質與 B12 嚴重缺乏，單顆紅血球體積（MCV）異常，是典型的「飲食單一型貧血」。",
+      line:"風一吹我就倒，但我很自律。"},
+    crispy:{name:"脆皮打工人",emoji:"🤒",tier:"R",stars:3,glow:"#cfe6ef",rareBg:"#DBEEF5",
+      idx:"WBC · LYM",
+      tags:["#百病收割機","#辦公室的弱雞","#免疫力大罷工"],
+      hell:"身體脆弱程度堪比玻璃。辦公室有人咳嗽，你在兩百公尺外就被傳染；熬夜一晚嘴巴立刻破三個洞，每次換季生病一定全套包色。",
+      plain:"第一線防禦軍隊（WBC、LYM）兵力嚴重不足，國家大門直接敞開，病毒過境像逛廚房一樣輕鬆。",
+      line:"同事咳嗽，兩百公尺外的我先中。"},
+    fire:{name:"高壓自燃體",emoji:"🌋",tier:"R",stars:3,glow:"#ffd8cf",rareBg:"#FFE2DA",
+      idx:"NEUT",
+      tags:["#爆頭火山","#蕁麻疹常客","#熬夜爆痘狂"],
+      hell:"體內是隨時打仗的烽火台。只要壓力大、熬夜，臉上就狂爆壓不下去的囊腫型大悶痘。換季鼻子癢到想拆掉，皮膚一抓就大面積紅腫。",
+      plain:"嗜中性球（NEUT）等慢性發炎指標常年高水位，免疫系統把影子當敵人，天天在體內無差別自殘式攻擊。",
+      line:"我的臉是隨時在噴發的火山。"},
+    bruise:{name:"碰瓷大師",emoji:"🩹",tier:"SR",stars:4,glow:"#e3d8f2",rareBg:"#EBE3F7",
+      idx:"PLT",
+      tags:["#神秘黑青","#易碎青花瓷","#刷牙必見紅"],
+      hell:"身體易碎到懷疑人生。洗澡常在大腿手臂發現莫名黑青，發誓沒撞到桌腳。早上用力刷牙必吐粉紅血水，受傷流血要壓很久才停。",
+      plain:"血管壁較脆弱，體內的修補工人——血小板（PLT）數量卡在及格邊緣，微小出血點修復慢半拍。",
+      line:"這個瘀青，我發誓我真的沒撞到。"},
+    caffeine:{name:"咖啡因奴隸",emoji:"☕",tier:"R",stars:3,glow:"#e6d5c4",rareBg:"#EFE0D2",
+      idx:"WBC · RBC · PLT",
+      tags:["#冰美式續命","#B群生化人","#零件快散掉的老爺車"],
+      hell:"血液裡流的不是血，是冰美式加濃縮 B 群。口頭禪是「我沒事、我還能撐」，每天靠科技狠活強行開機。看似職場戰神，其實全身零件隨時要散架。",
+      plain:"WBC、RBC、PLT 所有基礎指標全壓在不及格的邊緣瘋狂試探。沒有大病，但只要壓力一來，身體隨時斷崖式大罷工。",
+      line:"我沒事，我還能撐（靠冰美式）。"},
+    god:{name:"純陽戰神",emoji:"⚡",tier:"SSR",stars:5,glow:"#ffe9a8",rareBg:"#FFF1C2",
+      idx:"CBC 全項完美",
+      tags:["#天選之子","#陽間戰神","#永動機本尊"],
+      hell:"體能健康到讓人嫉妒。連續熬夜打電動或加班，隔天依然面色紅潤；寒流來襲全辦公室穿羽絨衣、確診倒成一片，他只穿短袖，連噴嚏都不打。",
+      plain:"全血球計數（CBC）的 17 項數據處於完美黃金比例，供氧力、免疫力、組織修復力全部點滿。這張卡專門拿來在 Threads 上高調炫耀。",
+      line:"確診倒一片，我只穿短袖。"},
+    wfh:{name:"WFH 幽靈",emoji:"👻",tier:"N",stars:2,glow:"#dfe0ee",rareBg:"#E9EAF3",
+      idx:"WBC",
+      tags:["#睡衣是制服","#社交耗電人","#與家融為一體"],
+      hell:"完美的遠端工作者，每天移動範圍是床鋪到電腦椅。上班穿睡衣、下班也穿睡衣，可以連續三天不洗頭。外人以為你很爽，其實你快退化成家裡的植物，一出門就嚴重社恐耗能。",
+      plain:"長期無日照、無運動的「極靜型空間」，新陳代謝率極低，白血球與骨骼活性嚴重休眠。",
+      line:"睡衣就是我的制服。"},
+    chair:{name:"辦公椅封印獸",emoji:"🪑",tier:"N",stars:2,glow:"#e7ddce",rareBg:"#F0E7D9",
+      idx:"RBC",
+      tags:["#人椅合一","#駝背脖子前傾","#下班像被卡車碾過"],
+      hell:"每天一進辦公室就像被黏鼠板黏住，除了上廁所屁股絕不離開椅子。習慣性聳肩、駝背加脖子前傾，整個人呈現人體工學椅的形狀。明明坐一整天沒動，下班卻累到像跑完馬拉松。",
+      plain:"長期同姿勢久坐不動，下半身血液循環極差，影響紅血球（RBC）攜氧與回收效率，這就是你一到下午就瘋狂缺氧打瞌睡的原因。",
+      line:"坐一整天，下班卻像跑完馬拉松。"}
+  };
+
+  /* 平手時：越前面越優先（稀有／specific 在前，純陽戰神最後 → 只有明顯領先才會拿到戰神） */
+  var PRIORITY = ["bruise","crispy","fire","fairy","sugar","chair","wfh","photo","zombie","bed","caffeine","god"];
+
+  /* ---------- 9 questions ---------- */
+  var Q = [
+    {q:"一個沒安排的假日，你最可能出現在哪？",o:[
+      {t:"床上，一路睡到下午，起床比睡前還累",s:{zombie:2,bed:1}},
+      {t:"沙發或床上，一步都不想踏出家門",s:{bed:2,wfh:1}},
+      {t:"睡衣沒換、頭三天沒洗，人跟家具融為一體",s:{wfh:2}},
+      {t:"出門運動、曬太陽、到處跑",s:{god:2}} ]},
+    {q:"你跟「吃飯」的關係是？",o:[
+      {t:"「等我忙完再吃」，常常一天只吃一餐",s:{photo:2,caffeine:1}},
+      {t:"外送 VIP，炸物珍奶是信仰，青菜是裝飾",s:{sugar:2}},
+      {t:"吃素／斷食／極端控糖，自律到有仙氣",s:{fairy:2}},
+      {t:"三餐正常、均衡不挑",s:{god:2}} ]},
+    {q:"早上鬧鐘響的那一刻…",o:[
+      {t:"靈魂還沒回來，先躺屍五分鐘",s:{zombie:2}},
+      {t:"沒有一杯冰美式，我開不了機",s:{caffeine:2,photo:1}},
+      {t:"先照鏡子，數今天又爆幾顆痘",s:{fire:2}},
+      {t:"神清氣爽，直接跳起來",s:{god:1}} ]},
+    {q:"辦公室／教室有人咳嗽，你的下場？",o:[
+      {t:"隔兩百公尺我照中，換季必生病、熬夜就嘴破",s:{crispy:2}},
+      {t:"我是沒被傳染，但壓力一大就狂爆囊腫痘",s:{fire:2}},
+      {t:"完全免疫，我從來不生病",s:{god:2}},
+      {t:"我早就累到，連生病的力氣都沒有",s:{zombie:1,caffeine:1}} ]},
+    {q:"最近身體給你的「神秘訊號」是？",o:[
+      {t:"大腿手臂莫名瘀青、刷牙流血、傷口壓超久才止",s:{bruise:2}},
+      {t:"爬個樓梯就喘、蹲下站起來眼前一黑",s:{photo:1,zombie:1}},
+      {t:"坐一整天沒動，下班卻累到像跑完馬拉松",s:{chair:2}},
+      {t:"換季一定生病，熬夜隔天嘴破三個洞",s:{crispy:2}} ]},
+    {q:"最貼近你的口頭禪是？",o:[
+      {t:"「我沒事，我還能撐」",s:{caffeine:2}},
+      {t:"「等我忙完再吃」",s:{photo:2}},
+      {t:"「能躺就絕對不坐」",s:{bed:2}},
+      {t:"「風一吹我就倒」",s:{fairy:2}} ]},
+    {q:"你的體態／坐姿通常是？",o:[
+      {t:"人椅合一，聳肩、駝背、脖子前傾",s:{chair:2}},
+      {t:"整個人液化，跟床墊融為一體",s:{bed:1,wfh:1}},
+      {t:"睡衣就是工作服，一出門就社恐耗電",s:{wfh:2}},
+      {t:"站有站相、坐有坐相，體態很好",s:{god:1}} ]},
+    {q:"撐過這一天，你靠的是？",o:[
+      {t:"冰美式＋濃縮 B 群，科技狠活強行開機",s:{caffeine:2}},
+      {t:"純意志力，反正我也沒力氣了",s:{zombie:2}},
+      {t:"一口炸物一口珍奶的多巴胺",s:{sugar:2}},
+      {t:"根本不用撐，我電力全滿",s:{god:2}} ]},
+    {q:"身邊的人最常對你說哪句話？",o:[
+      {t:"「你手腳怎麼那麼多黑青？有沒有撞到？」",s:{bruise:2}},
+      {t:"「你怎麼又感冒了？也太容易生病」",s:{crispy:2}},
+      {t:"「你今天氣色看起來有夠差欸」",s:{photo:1,zombie:1}},
+      {t:"「你是鐵打的嗎？怎麼都不會累」",s:{god:1}} ]}
+  ];
+
+  var KEYS=["A","B","C","D"];
+  var answers=new Array(Q.length).fill(-1);
+  var cur=0;
+  var resultKey=null, captured=false;
+
+  /* ---------- element refs ---------- */
+  var $=function(id){return document.getElementById(id)};
+  var scr={intro:$("intro"),quiz:$("quiz"),gate:$("gate"),result:$("result")};
+  function show(name){
+    Object.keys(scr).forEach(function(k){scr[k].classList.toggle("is-active",k===name)});
+    window.scrollTo({top:0,behavior:"instant"in window?"instant":"auto"});
+  }
+
+  /* ---------- quiz render ---------- */
+  function renderQ(){
+    var item=Q[cur];
+    $("qNow").textContent=cur+1;
+    $("qtag").textContent="QUESTION "+String(cur+1).padStart(2,"0");
+    $("qText").textContent=item.q;
+    $("fill").style.width=((cur)/Q.length*100)+"%";
+    $("backBtn").disabled=(cur===0);
+
+    var host=$("opts");host.innerHTML="";
+    item.o.forEach(function(op,i){
+      var b=document.createElement("button");
+      b.className="opt";b.type="button";
+      if(answers[cur]===i)b.classList.add("is-pick");
+      b.innerHTML='<span class="k">'+KEYS[i]+'</span><span>'+op.t+'</span>';
+      b.addEventListener("click",function(){pick(i,b)});
+      host.appendChild(b);
+    });
+  }
+  function pick(i,btn){
+    answers[cur]=i;
+    Array.prototype.forEach.call($("opts").children,function(c){c.classList.remove("is-pick")});
+    btn.classList.add("is-pick");
+    setTimeout(function(){
+      if(cur<Q.length-1){cur++;$("fill").style.width=((cur)/Q.length*100)+"%";renderQ();}
+      else{finish();}
+    },200);
+  }
+  $("backBtn").addEventListener("click",function(){if(cur>0){cur--;renderQ();}});
+
+  /* ---------- scoring ---------- */
+  function tally(){
+    var s={};Object.keys(TYPES).forEach(function(k){s[k]=0});
+    answers.forEach(function(oi,qi){
+      if(oi<0)return;var add=Q[qi].o[oi].s;
+      for(var k in add)s[k]+=add[k];
+    });
+    var best=PRIORITY[0],bestVal=-1;
+    PRIORITY.forEach(function(k){if(s[k]>bestVal){bestVal=s[k];best=k;}});
+    return best;
+  }
+
+  /* ---------- finish → gate (or straight to result if already captured) ---------- */
+  function finish(){
+    resultKey=tally();
+    if(captured){revealResult();}else{show("gate");}
+  }
+
+  function revealResult(){
+    var d=TYPES[resultKey];
+    $("repNo").textContent="NO."+String(Math.floor(Math.random()*899)+100);
+    $("rEmoji").textContent=d.emoji;
+    $("dish").style.setProperty("--glow",d.glow);
+    $("rarity").style.setProperty("--rare-bg",d.rareBg);
+    $("rTier").textContent=d.tier;
+    var stars="";for(var i=0;i<5;i++)stars+=(i<d.stars?"★":"☆");
+    $("rStars").textContent=stars;
+    $("rName").textContent=d.name;
+    $("rIdx").textContent=d.idx;
+    $("rHell").textContent=d.hell;
+    $("rPlain").textContent=d.plain;
+    var chips=$("rChips");chips.innerHTML="";
+    d.tags.forEach(function(t){var c=document.createElement("span");c.className="chip";c.textContent=t;chips.appendChild(c);});
+    window.__share=buildShare(d);
+    show("result");
+  }
+
+  function buildShare(d){
+    return "【我的地獄體質是："+d.name+" "+d.emoji+"】\n"+
+           d.line+"\n\n你是哪一種地獄體質？來測測看，順便看看誰最需要被檢驗 👉\n— 立可檢 × 星醫美學";
+  }
+
+  /* ---------- share / copy ---------- */
+  function flashToast(msg){var t=$("toast");t.textContent=msg;t.classList.add("show");
+    clearTimeout(window.__tt);window.__tt=setTimeout(function(){t.classList.remove("show")},2200);}
+  function doCopy(){
+    var txt=window.__share||"";
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(function(){flashToast("已複製，快去貼給朋友！")},fallbackCopy);
+    }else fallbackCopy();
+    function fallbackCopy(){
+      try{var ta=document.createElement("textarea");ta.value=txt;ta.style.position="fixed";ta.style.opacity="0";
+        document.body.appendChild(ta);ta.focus();ta.select();document.execCommand("copy");document.body.removeChild(ta);
+        flashToast("已複製，快去貼給朋友！");}catch(e){flashToast("長按上方卡片截圖分享吧！");}
+    }
+  }
+  $("copyBtn").addEventListener("click",doCopy);
+  $("shareBtn").addEventListener("click",function(){
+    var txt=window.__share||"";
+    if(navigator.share){navigator.share({title:"我的地獄體質",text:txt}).catch(function(){});}
+    else{doCopy();flashToast("已複製，貼到限動 tag 朋友吧！");}
+  });
+  $("retryBtn").addEventListener("click",function(){
+    answers=new Array(Q.length).fill(-1);cur=0;renderQ();show("quiz");
+  });
+
+  /* ---------- intro ---------- */
+  $("startBtn").addEventListener("click",function(){renderQ();show("quiz");});
+
+  /* ---------- gate (unlock before result) ---------- */
+  var gGender=null;
+  Array.prototype.forEach.call($("genderGate").children,function(seg){
+    seg.addEventListener("click",function(){
+      gGender=seg.getAttribute("data-v");
+      Array.prototype.forEach.call($("genderGate").children,function(c){c.classList.toggle("is-on",c===seg)});
+    });
+  });
+  $("gUnlock").addEventListener("click",function(){
+    var email=$("gEmail").value.trim();
+    var okEmail=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    if(!(okEmail&&gGender)){$("gErr").classList.add("show");return;}
+    $("gErr").classList.remove("show");
+    captured=true;
+    /* NOTE: 純前端 — 這筆名單目前還沒送到任何後端。要接 Supabase / 表單服務再補這裡。 */
+    window.__lead={gender:gGender,email:email,news:$("gNews").checked,type:resultKey};
+    revealResult();
+  });
+
+  /* ---------- booking CTA ---------- */
+  $("bookBtn").addEventListener("click",function(){
+    if(BOOKING_URL){window.open(BOOKING_URL,"_blank");return;}
+    var em=(window.__lead&&window.__lead.email)?window.__lead.email:"你的 Gmail";
+    var m=$("bookMsg");
+    m.textContent="已收到你的預約意願！星醫美學會用 "+em+" 與你聯繫 📩";
+    m.classList.add("show");
+    m.scrollIntoView({behavior:"smooth",block:"center"});
+  });
+
+  renderQ();
+})();
+</script>
+</body>
+</html>
