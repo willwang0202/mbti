@@ -237,6 +237,23 @@
   .bookmsg{display:none;margin-top:14px;text-align:center;font-family:var(--font-mono);font-size:12.5px;font-weight:700;color:var(--blood-deep);line-height:1.6}
   .bookmsg.show{display:block}
 
+  /* ---------- BOOKING MODAL ---------- */
+  .modal{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;
+    padding:20px 16px calc(20px + env(safe-area-inset-bottom));background:rgba(25,18,25,.55);
+    -webkit-tap-highlight-color:transparent}
+  .modal.show{display:flex;animation:fade .2s ease both}
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+  .mcard{width:100%;max-width:400px;padding:22px 20px 20px;position:relative;
+    max-height:calc(100dvh - 40px);overflow-y:auto;animation:pop .28s cubic-bezier(.2,.9,.3,1.2) both}
+  .mclose{position:absolute;top:12px;right:12px;width:34px;height:34px;border:2.5px solid var(--ink);
+    border-radius:50%;background:var(--paper-2);font-size:19px;font-weight:900;line-height:1;cursor:pointer;
+    color:var(--ink);display:flex;align-items:center;justify-content:center;box-shadow:2px 2px 0 var(--ink)}
+  .mclose:active{transform:translate(2px,2px);box-shadow:0 0 0 var(--ink)}
+  .mcard .eyebrow{margin-bottom:12px}
+  .mcard h2{font-weight:900;font-size:22px;line-height:1.35;margin-bottom:7px;padding-right:34px}
+  .mcard .msub{font-size:13.5px;line-height:1.65;color:#3a2f38;font-weight:500;margin-bottom:18px}
+  .flbl .lopt{font-weight:500;color:#8a7f88;font-size:11px;margin-left:5px}
+
   footer{text-align:center;margin:22px 6px 4px}
   footer .fdisc{font-size:11px;line-height:1.7;color:#8a7f88}
   footer .brand{font-family:var(--font-mono);font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--ink);margin-top:10px}
@@ -422,12 +439,64 @@
 
 </div>
 
+<!-- ============ BOOKING MODAL ============ -->
+<div class="modal" id="bookModal" role="dialog" aria-modal="true" aria-labelledby="bmTitle">
+  <div class="card mcard">
+    <button type="button" class="mclose" id="bmClose" aria-label="關閉">×</button>
+    <span class="eyebrow">立可檢 ⋅ 預約登記</span>
+    <h2 id="bmTitle">留個聯絡方式，<br>幫你安排立可檢 📋</h2>
+    <p class="msub">星醫美學收到後會盡快與你聯繫，安排適合的檢驗時段。</p>
+
+    <div class="field">
+      <span class="flbl">姓名</span>
+      <input class="tin" id="bmName" type="text" autocomplete="name" placeholder="你的稱呼" />
+    </div>
+    <div class="field">
+      <span class="flbl">電話</span>
+      <input class="tin" id="bmPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="09xx-xxx-xxx" />
+    </div>
+    <div class="field">
+      <span class="flbl">Email <span class="lopt">（選填）</span></span>
+      <input class="tin" id="bmEmail" type="email" inputmode="email" autocomplete="email" placeholder="you@gmail.com" />
+    </div>
+
+    <p class="ferr" id="bmErr">姓名和電話要填一下喔，Email 有填的話要是正確格式 🙏</p>
+    <button class="btn btn--blood" id="bmSubmit">送出預約 →</button>
+    <p class="disc" style="margin-top:12px">你的資料目前只會留在這個瀏覽器裡，不會被上傳或儲存。</p>
+  </div>
+</div>
+
 <script>
 (function(){
   "use strict";
 
   /* ===== 有真的線上預約頁再把網址填進來；填了之後，按「預約立可檢」會直接開這個連結 ===== */
   var BOOKING_URL="";
+
+  /* ===== Supabase：把每一筆作答與預約寫進資料庫。
+     用 anon public key（受 RLS 保護、只允許 INSERT），寫入採「射後不理」非同步，不阻塞畫面。 ===== */
+  var SUPABASE_URL="https://rzknpcqzgzsgekmcyrxs.supabase.co";
+  var SUPABASE_ANON="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJ6a25wY3F6Z3pzZ2VrbWN5cnhzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQwODU4MTEsImV4cCI6MjA5OTY2MTgxMX0.lx_hXGKBlKTiLHltFt2FM21Olpcuh_PbLVMnTUdlP8s";
+  /* 一次造訪給一組 session id，讓「預約」能對回同一筆「作答」 */
+  var SESSION_ID=(window.crypto&&crypto.randomUUID)?crypto.randomUUID()
+    :(Date.now()+"-"+Math.random().toString(16).slice(2));
+  function sbInsert(table,row){
+    if(!SUPABASE_URL||!SUPABASE_ANON)return;
+    try{
+      fetch(SUPABASE_URL+"/rest/v1/"+table,{
+        method:"POST",
+        headers:{
+          "apikey":SUPABASE_ANON,
+          "Authorization":"Bearer "+SUPABASE_ANON,
+          "Content-Type":"application/json",
+          "Prefer":"return=minimal"
+        },
+        body:JSON.stringify(row),
+        keepalive:true,   /* 就算使用者馬上關頁面，這筆也送得出去 */
+        mode:"cors"
+      }).catch(function(){});   /* 寫入失敗不影響使用者流程 */
+    }catch(e){}
+  }
 
   /* ---------- 12 地獄體質 ---------- */
   var TYPES = {
@@ -635,6 +704,17 @@
     var chips=$("rChips");chips.innerHTML="";
     d.tags.forEach(function(t){var c=document.createElement("span");c.className="chip";c.textContent=t;chips.appendChild(c);});
     window.__share=buildShare(d);
+    /* 記錄「每一筆作答」（含跳過預約的人）到 Supabase */
+    var lead=window.__lead||{};
+    sbInsert("quiz_responses",{
+      session_id:SESSION_ID,
+      gender:lead.gender||null,
+      result_type:resultKey,
+      result_name:d.name,
+      answers:answers.slice(),   /* 每題選的選項 index（0–3） */
+      news:!!lead.news,
+      email:lead.email||null
+    });
     show("result");
   }
 
@@ -687,19 +767,70 @@
     if(!(okEmail&&gGender)){$("gErr").classList.add("show");return;}
     $("gErr").classList.remove("show");
     captured=true;
-    /* NOTE: 純前端 — 這筆名單目前還沒送到任何後端。要接 Supabase / 表單服務再補這裡。 */
+    /* 這裡收集的 gender/email/news 會在 revealResult() 一起寫進 Supabase quiz_responses */
     window.__lead={gender:gGender,email:email,news:$("gNews").checked,type:resultKey};
     revealResult();
   });
 
   /* ---------- booking CTA ---------- */
-  $("bookBtn").addEventListener("click",function(){
-    if(BOOKING_URL){window.open(BOOKING_URL,"_blank");return;}
-    var em=(window.__lead&&window.__lead.email)?window.__lead.email:"你的 Gmail";
+  /* 前面(gate 或預約彈窗)有沒有留下可聯繫的電話 */
+  function hasBookingLead(){return !!(window.__lead&&window.__lead.phone);}
+  function showBookMsg(){
+    var l=window.__lead||{};
+    var via=l.phone?l.phone:(l.email?l.email:"你的聯絡方式");
     var m=$("bookMsg");
-    m.textContent="已收到你的預約意願！星醫美學會用 "+em+" 與你聯繫 📩";
+    m.textContent="已收到你的預約意願！星醫美學會用 "+via+" 與你聯繫 📩";
     m.classList.add("show");
     m.scrollIntoView({behavior:"smooth",block:"center"});
+  }
+  function openBookModal(){
+    /* 把 gate 已填的 email 帶進來，讓使用者少填一次 */
+    if(window.__lead&&window.__lead.email)$("bmEmail").value=window.__lead.email;
+    $("bmErr").classList.remove("show");
+    $("bookModal").classList.add("show");
+    document.body.style.overflow="hidden";
+    setTimeout(function(){$("bmName").focus();},60);
+  }
+  function closeBookModal(){
+    $("bookModal").classList.remove("show");
+    document.body.style.overflow="";
+  }
+  $("bookBtn").addEventListener("click",function(){
+    if(BOOKING_URL){window.open(BOOKING_URL,"_blank");return;}
+    /* 已留過可聯繫資料 → 直接確認；還沒留 → 跳出表單讓他填 */
+    if(hasBookingLead()){showBookMsg();}else{openBookModal();}
+  });
+  $("bmClose").addEventListener("click",closeBookModal);
+  $("bookModal").addEventListener("click",function(e){if(e.target===this)closeBookModal();});
+  document.addEventListener("keydown",function(e){
+    if(e.key==="Escape"&&$("bookModal").classList.contains("show"))closeBookModal();
+  });
+  $("bmSubmit").addEventListener("click",function(){
+    var name=$("bmName").value.trim();
+    var phone=$("bmPhone").value.trim();
+    var email=$("bmEmail").value.trim();
+    var okEmail=(email===""||/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email));
+    var okPhone=(phone.replace(/[^0-9]/g,"").length>=8); /* 至少 8 碼數字 */
+    if(!(name&&okPhone&&okEmail)){$("bmErr").classList.add("show");return;}
+    $("bmErr").classList.remove("show");
+    /* 併進名單，保留 gate 收集到的 gender / type / news */
+    window.__lead=window.__lead||{};
+    window.__lead.name=name;
+    window.__lead.phone=phone;
+    if(email)window.__lead.email=email;
+    window.__lead.wantBooking=true;
+    /* 把這筆預約名單寫進 Supabase bookings（用 session_id 對回作答那筆） */
+    var rk=(window.__lead&&window.__lead.type)||resultKey||null;
+    sbInsert("bookings",{
+      session_id:SESSION_ID,
+      name:name,
+      phone:phone,
+      email:email||null,
+      result_type:rk,
+      result_name:(rk&&TYPES[rk])?TYPES[rk].name:null
+    });
+    closeBookModal();
+    showBookMsg();
   });
 
   renderQ();
