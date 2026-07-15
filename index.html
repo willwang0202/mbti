@@ -473,6 +473,31 @@
   /* ===== 有真的線上預約頁再把網址填進來；填了之後，按「預約立可檢」會直接開這個連結 ===== */
   var BOOKING_URL="";
 
+  /* ===== Supabase：把每一筆作答與預約寫進資料庫。
+     用 anon public key（受 RLS 保護、只允許 INSERT），寫入採「射後不理」非同步，不阻塞畫面。 ===== */
+  var SUPABASE_URL="https://rzknpcqzgzsgekmcyrxs.supabase.co";
+  var SUPABASE_ANON="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJ6a25wY3F6Z3pzZ2VrbWN5cnhzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQwODU4MTEsImV4cCI6MjA5OTY2MTgxMX0.lx_hXGKBlKTiLHltFt2FM21Olpcuh_PbLVMnTUdlP8s";
+  /* 一次造訪給一組 session id，讓「預約」能對回同一筆「作答」 */
+  var SESSION_ID=(window.crypto&&crypto.randomUUID)?crypto.randomUUID()
+    :(Date.now()+"-"+Math.random().toString(16).slice(2));
+  function sbInsert(table,row){
+    if(!SUPABASE_URL||!SUPABASE_ANON)return;
+    try{
+      fetch(SUPABASE_URL+"/rest/v1/"+table,{
+        method:"POST",
+        headers:{
+          "apikey":SUPABASE_ANON,
+          "Authorization":"Bearer "+SUPABASE_ANON,
+          "Content-Type":"application/json",
+          "Prefer":"return=minimal"
+        },
+        body:JSON.stringify(row),
+        keepalive:true,   /* 就算使用者馬上關頁面，這筆也送得出去 */
+        mode:"cors"
+      }).catch(function(){});   /* 寫入失敗不影響使用者流程 */
+    }catch(e){}
+  }
+
   /* ---------- 12 地獄體質 ---------- */
   var TYPES = {
     zombie:{name:"行屍走肉",emoji:"🧟",tier:"R",stars:3,glow:"#d7e8e0",rareBg:"#DCEFE6",
@@ -679,6 +704,17 @@
     var chips=$("rChips");chips.innerHTML="";
     d.tags.forEach(function(t){var c=document.createElement("span");c.className="chip";c.textContent=t;chips.appendChild(c);});
     window.__share=buildShare(d);
+    /* 記錄「每一筆作答」（含跳過預約的人）到 Supabase */
+    var lead=window.__lead||{};
+    sbInsert("quiz_responses",{
+      session_id:SESSION_ID,
+      gender:lead.gender||null,
+      result_type:resultKey,
+      result_name:d.name,
+      answers:answers.slice(),   /* 每題選的選項 index（0–3） */
+      news:!!lead.news,
+      email:lead.email||null
+    });
     show("result");
   }
 
@@ -731,7 +767,7 @@
     if(!(okEmail&&gGender)){$("gErr").classList.add("show");return;}
     $("gErr").classList.remove("show");
     captured=true;
-    /* NOTE: 純前端 — 這筆名單目前還沒送到任何後端。要接 Supabase / 表單服務再補這裡。 */
+    /* 這裡收集的 gender/email/news 會在 revealResult() 一起寫進 Supabase quiz_responses */
     window.__lead={gender:gGender,email:email,news:$("gNews").checked,type:resultKey};
     revealResult();
   });
@@ -783,7 +819,16 @@
     window.__lead.phone=phone;
     if(email)window.__lead.email=email;
     window.__lead.wantBooking=true;
-    /* NOTE: 純前端 — 這筆預約目前還沒送到任何後端。要接 Supabase / 表單服務再補這裡。 */
+    /* 把這筆預約名單寫進 Supabase bookings（用 session_id 對回作答那筆） */
+    var rk=(window.__lead&&window.__lead.type)||resultKey||null;
+    sbInsert("bookings",{
+      session_id:SESSION_ID,
+      name:name,
+      phone:phone,
+      email:email||null,
+      result_type:rk,
+      result_name:(rk&&TYPES[rk])?TYPES[rk].name:null
+    });
     closeBookModal();
     showBookMsg();
   });
