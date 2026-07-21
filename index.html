@@ -724,16 +724,7 @@
       news:!!lead.news,
       email:lead.email||null
     });
-    sendToSheet({
-      name:lead.name||"",
-      gender:lead.gender||"",
-      email:lead.email||"",
-      phone:lead.phone||"",
-      newsletter:!!lead.news,
-      result_type:resultKey,
-      result_name:d.name,
-      answers:answers.slice()
-    });
+    /* Sheet sync deferred to booking — ensures name+phone are present */
     show("result");
   }
 
@@ -849,13 +840,14 @@
       result_name:(rk&&TYPES[rk])?TYPES[rk].name:null
     });
     sendToSheet({
-      type:"booking",
       name:name,
-      phone:phone,
-      email:email||"",
       gender:(window.__lead&&window.__lead.gender)||"",
+      email:email||"",
+      phone:phone,
+      newsletter:!!(window.__lead&&window.__lead.news),
       result_type:rk,
-      result_name:(rk&&TYPES[rk])?TYPES[rk].name:""
+      result_name:(rk&&TYPES[rk])?TYPES[rk].name:"",
+      answers:answers.slice()
     });
     closeBookModal();
     showBookMsg();
