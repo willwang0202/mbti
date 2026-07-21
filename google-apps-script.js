@@ -9,7 +9,11 @@ function doPost(e) {
   if (sheet.getLastRow() === 0) {
     sheet.appendRow(["time", "name", "gender", "email", "phone", "newsletter", "result type", "result name", "answers"]);
     if (sheet.getName() === "Sheet1") sheet.setName("responses");
+    sheet.getRange("E:E").setNumberFormat("@");
   }
+
+  var row = sheet.getLastRow() + 1;
+  sheet.getRange(row, 5).setNumberFormat("@");
   sheet.appendRow([
     new Date().toISOString(),
     data.name || "",
