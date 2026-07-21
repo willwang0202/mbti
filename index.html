@@ -126,14 +126,10 @@
   .qback:disabled{opacity:.35;cursor:default}
 
   /* ---------- GATE (unlock before result) ---------- */
-  .gate{padding:24px 20px 22px}
-  .gate .eyebrow{margin-bottom:12px}
   .gbar{height:11px;background:var(--paper-2);border:2.5px solid var(--ink);border-radius:20px;overflow:hidden;margin-bottom:16px;box-shadow:var(--shadow-sm)}
   .gbar > i{display:block;height:100%;width:96%;background:repeating-linear-gradient(45deg,var(--blood),var(--blood) 9px,var(--blood-deep) 9px,var(--blood-deep) 18px)}
-  .gate h2.gh2{font-weight:900;font-size:23px;line-height:1.35;letter-spacing:-.01em;margin-bottom:7px}
-  .gate p.gsub{font-size:13.5px;line-height:1.65;color:#3a2f38;font-weight:500;margin-bottom:20px}
 
-  /* ---------- form fields (shared by gate) ---------- */
+  /* ---------- form fields ---------- */
   .field{margin-bottom:16px}
   .field > .flbl{font-weight:900;font-size:13px;margin-bottom:8px;display:block}
   .segs{display:flex;gap:8px}
@@ -260,7 +256,7 @@
   footer .brand b{color:var(--blood-deep)}
 
   @media (max-width:360px){
-    .intro h1{font-size:29px}.qtext{font-size:21px}.rname{font-size:30px}.promo h2{font-size:24px}.gate h2.gh2{font-size:21px}
+    .intro h1{font-size:29px}.qtext{font-size:21px}.rname{font-size:30px}.promo h2{font-size:24px}
   }
   @media (prefers-reduced-motion:reduce){
     *{animation:none!important;transition:none!important}
@@ -308,36 +304,6 @@
   </section>
 
   <!-- ============ GATE (unlock) ============ -->
-  <section id="gate" class="screen">
-    <div class="card gate">
-      <span class="eyebrow">檢驗報告產生完成 ⋅ 98%</span>
-      <div class="gbar" aria-hidden="true"><i></i></div>
-      <h2 class="gh2">最後一步，解鎖你的<br>專屬體質報告 🔓</h2>
-      <p class="gsub">留下資料，馬上看你抽到哪張地獄體質卡，還能收到完整檢測報告與立可檢預約優惠。</p>
-
-      <div class="field">
-        <span class="flbl">性別</span>
-        <div class="segs" id="genderGate" role="group" aria-label="性別">
-          <button type="button" class="seg" data-v="男">男</button>
-          <button type="button" class="seg" data-v="女">女</button>
-        </div>
-      </div>
-
-      <div class="field">
-        <span class="flbl">Gmail</span>
-        <input class="tin" id="gEmail" type="email" inputmode="email" autocomplete="email" placeholder="you@gmail.com" />
-      </div>
-
-      <label class="consent">
-        <input type="checkbox" id="gNews" />
-        <span>我想收到星醫美學集團的後續消息與立可檢優惠。</span>
-      </label>
-
-      <p class="ferr" id="gErr">性別還沒選，或 Email 格式不完整喔 🙏</p>
-      <button class="btn btn--blood" id="gUnlock">解鎖我的體質報告 →</button>
-      <p class="disc" style="margin-top:14px">你的資料目前只會留在這個瀏覽器裡，不會被上傳或儲存。</p>
-    </div>
-  </section>
 
   <!-- ============ RESULT ============ -->
   <section id="result" class="screen">
@@ -452,6 +418,13 @@
       <input class="tin" id="bmName" type="text" autocomplete="name" placeholder="你的稱呼" />
     </div>
     <div class="field">
+      <span class="flbl">性別</span>
+      <div class="segs" id="bmGender" role="group" aria-label="性別">
+        <button type="button" class="seg" data-v="男">男</button>
+        <button type="button" class="seg" data-v="女">女</button>
+      </div>
+    </div>
+    <div class="field">
       <span class="flbl">電話</span>
       <input class="tin" id="bmPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="09xx-xxx-xxx" />
     </div>
@@ -460,7 +433,12 @@
       <input class="tin" id="bmEmail" type="email" inputmode="email" autocomplete="email" placeholder="you@gmail.com" />
     </div>
 
-    <p class="ferr" id="bmErr">姓名和電話要填一下喔，Email 有填的話要是正確格式 🙏</p>
+    <label class="consent">
+      <input type="checkbox" id="bmNews" />
+      <span>我想收到星醫美學集團的後續消息與立可檢優惠。</span>
+    </label>
+
+    <p class="ferr" id="bmErr">姓名、性別和電話要填一下喔，Email 有填的話要是正確格式 🙏</p>
     <button class="btn btn--blood" id="bmSubmit">送出預約 →</button>
     <p class="disc" style="margin-top:12px">你的資料目前只會留在這個瀏覽器裡，不會被上傳或儲存。</p>
   </div>
@@ -474,7 +452,7 @@
   var BOOKING_URL="";
 
   /* ===== Google Sheet webhook — deploy Apps Script as web app, paste URL here ===== */
-  var SHEET_WEBHOOK="https://script.google.com/macros/s/AKfycbwFoHAha5mS4C4kukL1uL9UEb5iUNEoj3OMdVKzyTgieJIgUCGnIEssLRpAMi4_tpMgzQ/exec";
+  var SHEET_WEBHOOK="https://script.google.com/macros/s/AKfycby4dmT-q2HHe-lnIV7dh2eYwKRNaQcr6SzF_-v-hWEKMzb88cX8xVQZD0_0dAUEzsJ4OQ/exec";
   function sendToSheet(payload){
     if(!SHEET_WEBHOOK)return;
     try{
@@ -637,11 +615,11 @@
   var KEYS=["A","B","C","D"];
   var answers=new Array(Q.length).fill(-1);
   var cur=0;
-  var resultKey=null, captured=false;
+  var resultKey=null;
 
   /* ---------- element refs ---------- */
   var $=function(id){return document.getElementById(id)};
-  var scr={intro:$("intro"),quiz:$("quiz"),gate:$("gate"),result:$("result")};
+  var scr={intro:$("intro"),quiz:$("quiz"),result:$("result")};
   function show(name){
     Object.keys(scr).forEach(function(k){scr[k].classList.toggle("is-active",k===name)});
     window.scrollTo({top:0,behavior:"instant"in window?"instant":"auto"});
@@ -691,10 +669,10 @@
     return tied[Math.floor(Math.random()*tied.length)];
   }
 
-  /* ---------- finish → gate (or straight to result if already captured) ---------- */
+  /* ---------- finish → result directly ---------- */
   function finish(){
     resultKey=tally();
-    if(captured){revealResult();}else{show("gate");}
+    revealResult();
   }
 
   function revealResult(){
@@ -713,18 +691,12 @@
     var chips=$("rChips");chips.innerHTML="";
     d.tags.forEach(function(t){var c=document.createElement("span");c.className="chip";c.textContent=t;chips.appendChild(c);});
     window.__share=buildShare(d);
-    /* 記錄「每一筆作答」（含跳過預約的人）到 Supabase + Google Sheet */
-    var lead=window.__lead||{};
     sbInsert("quiz_responses",{
       session_id:SESSION_ID,
-      gender:lead.gender||null,
       result_type:resultKey,
       result_name:d.name,
-      answers:answers.slice(),
-      news:!!lead.news,
-      email:lead.email||null
+      answers:answers.slice()
     });
-    /* Sheet sync deferred to booking — ensures name+phone are present */
     show("result");
   }
 
@@ -762,28 +734,7 @@
   /* ---------- intro ---------- */
   $("startBtn").addEventListener("click",function(){renderQ();show("quiz");});
 
-  /* ---------- gate (unlock before result) ---------- */
-  var gGender=null;
-  Array.prototype.forEach.call($("genderGate").children,function(seg){
-    seg.addEventListener("click",function(){
-      gGender=seg.getAttribute("data-v");
-      Array.prototype.forEach.call($("genderGate").children,function(c){c.classList.toggle("is-on",c===seg)});
-    });
-  });
-  $("gUnlock").addEventListener("click",function(){
-    var email=$("gEmail").value.trim();
-    /* Email 選填：留空 OK，有填才驗證格式 */
-    var okEmail=(email===""||/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email));
-    if(!(okEmail&&gGender)){$("gErr").classList.add("show");return;}
-    $("gErr").classList.remove("show");
-    captured=true;
-    /* 這裡收集的 gender/email/news 會在 revealResult() 一起寫進 Supabase quiz_responses */
-    window.__lead={gender:gGender,email:email,news:$("gNews").checked,type:resultKey};
-    revealResult();
-  });
-
   /* ---------- booking CTA ---------- */
-  /* 前面(gate 或預約彈窗)有沒有留下可聯繫的電話 */
   function hasBookingLead(){return !!(window.__lead&&window.__lead.phone);}
   function showBookMsg(){
     var l=window.__lead||{};
@@ -794,8 +745,6 @@
     m.scrollIntoView({behavior:"smooth",block:"center"});
   }
   function openBookModal(){
-    /* 把 gate 已填的 email 帶進來，讓使用者少填一次 */
-    if(window.__lead&&window.__lead.email)$("bmEmail").value=window.__lead.email;
     $("bmErr").classList.remove("show");
     $("bookModal").classList.add("show");
     document.body.style.overflow="hidden";
@@ -815,25 +764,28 @@
   document.addEventListener("keydown",function(e){
     if(e.key==="Escape"&&$("bookModal").classList.contains("show"))closeBookModal();
   });
+  var bmGender=null;
+  Array.prototype.forEach.call($("bmGender").children,function(seg){
+    seg.addEventListener("click",function(){
+      bmGender=seg.getAttribute("data-v");
+      Array.prototype.forEach.call($("bmGender").children,function(c){c.classList.toggle("is-on",c===seg)});
+    });
+  });
   $("bmSubmit").addEventListener("click",function(){
     var name=$("bmName").value.trim();
     var phone=$("bmPhone").value.trim();
     var email=$("bmEmail").value.trim();
     var okEmail=(email===""||/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email));
-    var okPhone=(phone.replace(/[^0-9]/g,"").length>=8); /* 至少 8 碼數字 */
-    if(!(name&&okPhone&&okEmail)){$("bmErr").classList.add("show");return;}
+    var okPhone=(phone.replace(/[^0-9]/g,"").length>=8);
+    if(!(name&&bmGender&&okPhone&&okEmail)){$("bmErr").classList.add("show");return;}
     $("bmErr").classList.remove("show");
-    /* 併進名單，保留 gate 收集到的 gender / type / news */
-    window.__lead=window.__lead||{};
-    window.__lead.name=name;
-    window.__lead.phone=phone;
-    if(email)window.__lead.email=email;
-    window.__lead.wantBooking=true;
-    /* 把這筆預約名單寫進 Supabase + Google Sheet */
-    var rk=(window.__lead&&window.__lead.type)||resultKey||null;
+    var news=$("bmNews").checked;
+    window.__lead={name:name,gender:bmGender,phone:phone,email:email,news:news,wantBooking:true,type:resultKey};
+    var rk=resultKey||null;
     sbInsert("bookings",{
       session_id:SESSION_ID,
       name:name,
+      gender:bmGender,
       phone:phone,
       email:email||null,
       result_type:rk,
@@ -841,10 +793,10 @@
     });
     sendToSheet({
       name:name,
-      gender:(window.__lead&&window.__lead.gender)||"",
+      gender:bmGender,
       email:email||"",
       phone:phone,
-      newsletter:!!(window.__lead&&window.__lead.news),
+      newsletter:news,
       result_type:rk,
       result_name:(rk&&TYPES[rk])?TYPES[rk].name:"",
       answers:answers.slice()
