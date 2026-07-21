@@ -22,13 +22,15 @@ function doPost(e) {
   } else {
     var sheet = ss.getSheetByName("responses") || ss.getSheets()[0];
     if (sheet.getLastRow() === 0) {
-      sheet.appendRow(["timestamp", "gender", "email", "newsletter", "result_type", "result_name", "answers"]);
+      sheet.appendRow(["timestamp", "name", "gender", "email", "phone", "newsletter", "result_type", "result_name", "answers"]);
       if (sheet.getName() === "Sheet1") sheet.setName("responses");
     }
     sheet.appendRow([
       new Date().toISOString(),
+      data.name || "",
       data.gender || "",
       data.email || "",
+      data.phone || "",
       data.newsletter ? "yes" : "no",
       data.result_type || "",
       data.result_name || "",

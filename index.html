@@ -725,8 +725,10 @@
       email:lead.email||null
     });
     sendToSheet({
+      name:lead.name||"",
       gender:lead.gender||"",
       email:lead.email||"",
+      phone:lead.phone||"",
       newsletter:!!lead.news,
       result_type:resultKey,
       result_name:d.name,
