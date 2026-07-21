@@ -473,6 +473,15 @@
   /* ===== 有真的線上預約頁再把網址填進來；填了之後，按「預約立可檢」會直接開這個連結 ===== */
   var BOOKING_URL="";
 
+  /* ===== Google Sheet webhook — deploy Apps Script as web app, paste URL here ===== */
+  var SHEET_WEBHOOK="";
+  function sendToSheet(payload){
+    if(!SHEET_WEBHOOK)return;
+    try{
+      fetch(SHEET_WEBHOOK,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify(payload)});
+    }catch(e){}
+  }
+
   /* ===== Supabase：把每一筆作答與預約寫進資料庫。
      用 anon public key（受 RLS 保護、只允許 INSERT），寫入採「射後不理」非同步，不阻塞畫面。 ===== */
   var SUPABASE_URL="https://rzknpcqzgzsgekmcyrxs.supabase.co";
@@ -704,16 +713,24 @@
     var chips=$("rChips");chips.innerHTML="";
     d.tags.forEach(function(t){var c=document.createElement("span");c.className="chip";c.textContent=t;chips.appendChild(c);});
     window.__share=buildShare(d);
-    /* 記錄「每一筆作答」（含跳過預約的人）到 Supabase */
+    /* 記錄「每一筆作答」（含跳過預約的人）到 Supabase + Google Sheet */
     var lead=window.__lead||{};
     sbInsert("quiz_responses",{
       session_id:SESSION_ID,
       gender:lead.gender||null,
       result_type:resultKey,
       result_name:d.name,
-      answers:answers.slice(),   /* 每題選的選項 index（0–3） */
+      answers:answers.slice(),
       news:!!lead.news,
       email:lead.email||null
+    });
+    sendToSheet({
+      gender:lead.gender||"",
+      email:lead.email||"",
+      newsletter:!!lead.news,
+      result_type:resultKey,
+      result_name:d.name,
+      answers:answers.slice()
     });
     show("result");
   }
@@ -819,7 +836,7 @@
     window.__lead.phone=phone;
     if(email)window.__lead.email=email;
     window.__lead.wantBooking=true;
-    /* 把這筆預約名單寫進 Supabase bookings（用 session_id 對回作答那筆） */
+    /* 把這筆預約名單寫進 Supabase + Google Sheet */
     var rk=(window.__lead&&window.__lead.type)||resultKey||null;
     sbInsert("bookings",{
       session_id:SESSION_ID,
@@ -828,6 +845,15 @@
       email:email||null,
       result_type:rk,
       result_name:(rk&&TYPES[rk])?TYPES[rk].name:null
+    });
+    sendToSheet({
+      type:"booking",
+      name:name,
+      phone:phone,
+      email:email||"",
+      gender:(window.__lead&&window.__lead.gender)||"",
+      result_type:rk,
+      result_name:(rk&&TYPES[rk])?TYPES[rk].name:""
     });
     closeBookModal();
     showBookMsg();
