@@ -9,12 +9,9 @@ function doPost(e) {
   if (sheet.getLastRow() === 0) {
     sheet.appendRow(["time", "name", "gender", "email", "phone", "newsletter", "result type", "result name", "answers"]);
     if (sheet.getName() === "Sheet1") sheet.setName("responses");
-    sheet.getRange("E:E").setNumberFormat("@");
   }
 
-  var row = sheet.getLastRow() + 1;
-  sheet.getRange(row, 5).setNumberFormat("@");
-  sheet.appendRow([
+  var values = [
     new Date().toISOString(),
     data.name || "",
     data.gender || "",
@@ -24,7 +21,12 @@ function doPost(e) {
     data.result_type || "",
     data.result_name || "",
     JSON.stringify(data.answers || [])
-  ]);
+  ];
+
+  var row = sheet.getLastRow() + 1;
+  var range = sheet.getRange(row, 1, 1, values.length);
+  range.setNumberFormat("@");
+  range.setValues([values]);
 
   return ContentService
     .createTextOutput(JSON.stringify({ status: "ok" }))
