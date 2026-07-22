@@ -326,6 +326,11 @@
         <input class="tin" id="gEmail" type="email" inputmode="email" autocomplete="email" placeholder="you@gmail.com" />
       </div>
 
+      <label class="consent">
+        <input type="checkbox" id="gNews" />
+        <span>我想收到星醫美學的後續消息與優惠資訊</span>
+      </label>
+
       <p class="ferr" id="gErr">姓名和性別要填一下喔 🙏</p>
       <button class="btn btn--blood" id="gUnlock">解鎖我的體質報告 →</button>
     </div>
@@ -723,6 +728,7 @@
       name:lead.name||null,
       gender:lead.gender||null,
       email:lead.email||null,
+      news:!!lead.news,
       result_type:resultKey,
       result_name:d.name,
       answers:answers.slice()
@@ -732,7 +738,7 @@
       gender:lead.gender||"",
       email:lead.email||"",
       phone:"",
-      newsletter:false,
+      newsletter:!!lead.news,
       result_type:resultKey,
       result_name:d.name,
       answers:answers.slice()
@@ -788,7 +794,7 @@
     var okEmail=(email===""||/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email));
     if(!(name&&gGender&&okEmail)){$("gErr").classList.add("show");return;}
     $("gErr").classList.remove("show");
-    window.__lead={name:name,gender:gGender,email:email};
+    window.__lead={name:name,gender:gGender,email:email,news:$("gNews").checked};
     revealResult();
   });
 
@@ -810,6 +816,7 @@
       Array.prototype.forEach.call($("bmGender").children,function(c){c.classList.toggle("is-on",c.getAttribute("data-v")===lead.gender)});
     }
     if(lead.email)$("bmEmail").value=lead.email;
+    if(lead.news)$("bmNews").checked=true;
     $("bmErr").classList.remove("show");
     $("bookModal").classList.add("show");
     document.body.style.overflow="hidden";
