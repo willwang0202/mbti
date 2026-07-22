@@ -304,6 +304,32 @@
   </section>
 
   <!-- ============ GATE (unlock) ============ -->
+  <section id="gate" class="screen">
+    <div class="card mcard">
+      <span class="eyebrow">檢驗報告產生完成 ⋅ 98%</span>
+      <h2 style="font-weight:900;font-size:23px;line-height:1.35;margin-bottom:7px">最後一步，解鎖你的<br>專屬體質報告 🔓</h2>
+      <p class="msub">留下資料，馬上看你抽到哪張地獄體質卡。</p>
+
+      <div class="field">
+        <span class="flbl">姓名</span>
+        <input class="tin" id="gName" type="text" autocomplete="name" placeholder="你的稱呼" />
+      </div>
+      <div class="field">
+        <span class="flbl">性別</span>
+        <div class="segs" id="gGender" role="group" aria-label="性別">
+          <button type="button" class="seg" data-v="男">男</button>
+          <button type="button" class="seg" data-v="女">女</button>
+        </div>
+      </div>
+      <div class="field">
+        <span class="flbl">Email</span>
+        <input class="tin" id="gEmail" type="email" inputmode="email" autocomplete="email" placeholder="you@gmail.com" />
+      </div>
+
+      <p class="ferr" id="gErr">姓名和性別要填一下喔 🙏</p>
+      <button class="btn btn--blood" id="gUnlock">解鎖我的體質報告 →</button>
+    </div>
+  </section>
 
   <!-- ============ RESULT ============ -->
   <section id="result" class="screen">
@@ -619,7 +645,7 @@
 
   /* ---------- element refs ---------- */
   var $=function(id){return document.getElementById(id)};
-  var scr={intro:$("intro"),quiz:$("quiz"),result:$("result")};
+  var scr={intro:$("intro"),quiz:$("quiz"),gate:$("gate"),result:$("result")};
   function show(name){
     Object.keys(scr).forEach(function(k){scr[k].classList.toggle("is-active",k===name)});
     window.scrollTo({top:0,behavior:"instant"in window?"instant":"auto"});
@@ -669,10 +695,10 @@
     return tied[Math.floor(Math.random()*tied.length)];
   }
 
-  /* ---------- finish → result directly ---------- */
+  /* ---------- finish → gate → result ---------- */
   function finish(){
     resultKey=tally();
-    revealResult();
+    show("gate");
   }
 
   function revealResult(){
@@ -691,8 +717,22 @@
     var chips=$("rChips");chips.innerHTML="";
     d.tags.forEach(function(t){var c=document.createElement("span");c.className="chip";c.textContent=t;chips.appendChild(c);});
     window.__share=buildShare(d);
+    var lead=window.__lead||{};
     sbInsert("quiz_responses",{
       session_id:SESSION_ID,
+      name:lead.name||null,
+      gender:lead.gender||null,
+      email:lead.email||null,
+      result_type:resultKey,
+      result_name:d.name,
+      answers:answers.slice()
+    });
+    sendToSheet({
+      name:lead.name||"",
+      gender:lead.gender||"",
+      email:lead.email||"",
+      phone:"",
+      newsletter:false,
       result_type:resultKey,
       result_name:d.name,
       answers:answers.slice()
@@ -734,6 +774,24 @@
   /* ---------- intro ---------- */
   $("startBtn").addEventListener("click",function(){renderQ();show("quiz");});
 
+  /* ---------- gate (unlock before result) ---------- */
+  var gGender=null;
+  Array.prototype.forEach.call($("gGender").children,function(seg){
+    seg.addEventListener("click",function(){
+      gGender=seg.getAttribute("data-v");
+      Array.prototype.forEach.call($("gGender").children,function(c){c.classList.toggle("is-on",c===seg)});
+    });
+  });
+  $("gUnlock").addEventListener("click",function(){
+    var name=$("gName").value.trim();
+    var email=$("gEmail").value.trim();
+    var okEmail=(email===""||/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email));
+    if(!(name&&gGender&&okEmail)){$("gErr").classList.add("show");return;}
+    $("gErr").classList.remove("show");
+    window.__lead={name:name,gender:gGender,email:email};
+    revealResult();
+  });
+
   /* ---------- booking CTA ---------- */
   function hasBookingLead(){return !!(window.__lead&&window.__lead.phone);}
   function showBookMsg(){
@@ -745,10 +803,17 @@
     m.scrollIntoView({behavior:"smooth",block:"center"});
   }
   function openBookModal(){
+    var lead=window.__lead||{};
+    if(lead.name)$("bmName").value=lead.name;
+    if(lead.gender){
+      bmGender=lead.gender;
+      Array.prototype.forEach.call($("bmGender").children,function(c){c.classList.toggle("is-on",c.getAttribute("data-v")===lead.gender)});
+    }
+    if(lead.email)$("bmEmail").value=lead.email;
     $("bmErr").classList.remove("show");
     $("bookModal").classList.add("show");
     document.body.style.overflow="hidden";
-    setTimeout(function(){$("bmName").focus();},60);
+    setTimeout(function(){$("bmPhone").focus();},60);
   }
   function closeBookModal(){
     $("bookModal").classList.remove("show");
